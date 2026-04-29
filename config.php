@@ -1,46 +1,71 @@
 <?php
 declare(strict_types=1);
 
+function config_env_string(string $name, string $default): string {
+    $value = getenv($name);
+    return $value === false ? $default : $value;
+}
+
+function config_env_bool(string $name, bool $default): bool {
+    $value = getenv($name);
+    if ($value === false) {
+        return $default;
+    }
+
+    $parsed = filter_var($value, FILTER_VALIDATE_BOOLEAN, FILTER_NULL_ON_FAILURE);
+    return $parsed ?? $default;
+}
+
+function config_env_int(string $name, int $default): int {
+    $value = getenv($name);
+    if ($value === false) {
+        return $default;
+    }
+
+    $parsed = filter_var($value, FILTER_VALIDATE_INT);
+    return $parsed === false ? $default : $parsed;
+}
+
 // --- AUTHENTICATION SETTINGS ---
-define('ADMIN_USER', 'admin');
-define('ADMIN_PASS', 'change_me');
+define('ADMIN_USER', config_env_string('ADMIN_USER', 'admin'));
+define('ADMIN_PASS', config_env_string('ADMIN_PASS', 'change_me'));
 
 // --- API SETTINGS ---
 // Generate a secure random key using the generator on the API Docs page, or run:
 // php -r "echo bin2hex(random_bytes(32));"
-define('API_KEY', 'change_me_to_a_random_string');
+define('API_KEY', config_env_string('API_KEY', 'change_me_to_a_random_string'));
 
 // --- SITE SETTINGS ---
 // No trailing slash. Examples:
 //   Root install:      'https://yourdomain.com'
 //   Subdir install:    'https://yourdomain.com/qr-track'
-define('BASE_URL',   'https://yourdomain.com');
+define('BASE_URL', config_env_string('BASE_URL', 'https://yourdomain.com'));
 
 // Absolute paths — place OUTSIDE your web root for security
-define('DB_PATH',    '/home/youruser/db/tuxxin_qr.sqlite');
-define('LOGO_DIR',   '/home/youruser/tmp');
+define('DB_PATH', config_env_string('DB_PATH', '/home/youruser/db/tuxxin_qr.sqlite'));
+define('LOGO_DIR', config_env_string('LOGO_DIR', '/home/youruser/tmp'));
 
-define('TIMEZONE',   'America/New_York');
+define('TIMEZONE', config_env_string('TIMEZONE', 'America/New_York'));
 define('THEME_PATH', __DIR__ . '/themes');
 
 // --- NETWORK SETTINGS ---
 // Set true if your server is behind a Cloudflare Tunnel or similar reverse proxy
-define('USE_CLOUDFLARE_TUNNEL', false);
+define('USE_CLOUDFLARE_TUNNEL', config_env_bool('USE_CLOUDFLARE_TUNNEL', false));
 
 // --- DISABLED QR CODE PAGE ---
 // Where to redirect when a QR code is inactive.
 // Set to a full URL (e.g. 'https://yourdomain.com') or leave '' to show the built-in "Link Inactive" page.
-define('DISABLED_REDIRECT_URL', '');
+define('DISABLED_REDIRECT_URL', config_env_string('DISABLED_REDIRECT_URL', ''));
 
 // --- API RATE THROTTLING ---
 // Limits requests per IP to prevent abuse. Set API_THROTTLE_ENABLED to false to disable.
-define('API_THROTTLE_ENABLED', true);
-define('API_THROTTLE_LIMIT',  60);   // Max requests per window per IP
-define('API_THROTTLE_WINDOW', 60);   // Window size in seconds
+define('API_THROTTLE_ENABLED', config_env_bool('API_THROTTLE_ENABLED', true));
+define('API_THROTTLE_LIMIT', config_env_int('API_THROTTLE_LIMIT', 60));     // Max requests per window per IP
+define('API_THROTTLE_WINDOW', config_env_int('API_THROTTLE_WINDOW', 60));   // Window size in seconds
 
 // --- SESSION SETTINGS ---
 // Seconds of inactivity before the admin session expires (default: 2 hours)
-define('SESSION_LIFETIME', 7200);
+define('SESSION_LIFETIME', config_env_int('SESSION_LIFETIME', 7200));
 
 // =============================================================================
 // END OF CONFIGURATION — do not edit below this line

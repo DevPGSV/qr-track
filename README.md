@@ -138,6 +138,23 @@ Navigate to `BASE_URL/login.php` and sign in with the credentials you set in `co
 
 ---
 
+## Docker Install
+
+The included Docker setup runs Apache with PHP 8.3, installs Composer dependencies during the image build, enables `mod_rewrite` and `mod_headers`, and stores writable data outside the web root.
+
+1. Edit `docker-compose.yml` and update the environment values, especially `ADMIN_PASS`, `API_KEY`, and `BASE_URL`. For local testing through the default port mapping, set `BASE_URL` to `http://localhost:8080`.
+2. Start the application:
+
+```bash
+docker compose up -d --build
+```
+
+3. Visit `BASE_URL/login.php`.
+
+For `.htaccess`, Docker serves the app from `/`, so `RewriteBase /` is the default. If you deploy the container behind a subdirectory instead, update both `BASE_URL` and the `RewriteBase` value in `.htaccess` to the same subdirectory path, such as `/qr-track/`.
+
+---
+
 ## Nginx Configuration
 
 ```nginx

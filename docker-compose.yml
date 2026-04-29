@@ -1,0 +1,28 @@
+services:
+  qr-track:
+    build: .
+    image: qr-track:latest
+    restart: unless-stopped
+    ports:
+      - "8080:80"
+    environment:
+      ADMIN_USER: "admin"
+      ADMIN_PASS: "change_me"
+      API_KEY: "change_me_to_a_random_string"
+      BASE_URL: "https://yourdomain.com"
+      DB_PATH: "/var/lib/qr-track/db/tuxxin_qr.sqlite"
+      LOGO_DIR: "/var/lib/qr-track/uploads"
+      TIMEZONE: "America/New_York"
+      USE_CLOUDFLARE_TUNNEL: "false"
+      DISABLED_REDIRECT_URL: ""
+      API_THROTTLE_ENABLED: "true"
+      API_THROTTLE_LIMIT: "60"
+      API_THROTTLE_WINDOW: "60"
+      SESSION_LIFETIME: "7200"
+    volumes:
+      - qr-track-db:/var/lib/qr-track/db
+      - qr-track-uploads:/var/lib/qr-track/uploads
+
+volumes:
+  qr-track-db:
+  qr-track-uploads:

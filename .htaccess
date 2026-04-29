@@ -1,8 +1,28 @@
 RewriteEngine On
 
-# 1. If the file exists physically (images, css, js), serve it directly
+# Docker Compose serves the app from the site root. If you deploy under a
+# subdirectory instead, set this to that path (for example: /qr-track/).
+RewriteBase /
+
+Options -Indexes
+
+# Block sensitive files if they are ever placed inside the web root.
+<Files "config.php">
+    Require all denied
+</Files>
+
+<FilesMatch "\.(sqlite|sqlite3|db|log)$">
+    Require all denied
+</FilesMatch>
+
+Header set X-Robots-Tag "noindex, nofollow"
+
+# Tracking links are public and must route to the redirect/logging endpoint.
+RewriteRule ^p/([a-zA-Z0-9]+)$ proxy.php?id=$1 [QSA,L]
+
+# If the file exists physically (images, css, js), serve it directly.
 RewriteCond %{REQUEST_FILENAME} !-f
 RewriteCond %{REQUEST_FILENAME} !-d
 
-# 2. Otherwise, send all requests to index.php for framework routing
+# Otherwise, send all requests to index.php for application routing.
 RewriteRule ^(.*)$ index.php [QSA,L]
